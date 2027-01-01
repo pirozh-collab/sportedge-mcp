@@ -1,0 +1,55 @@
+{
+  "name": "sportedge-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for SportEdge API — live sports scores, point-by-point tennis analytics, bookmaker odds, no-vig Fair Odds, line movements & CLV evaluation across 23 sports.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "sportedge-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "tsx --test tests/*.test.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "sports-api",
+    "tennis-api",
+    "odds-api",
+    "betting-odds",
+    "fair-odds",
+    "clv",
+    "live-scores",
+    "football-api",
+    "pinnacle",
+    "sportedge"
+  ],
+  "author": "SportEdge API <support@sportedgeapi.com>",
+  "license": "MIT",
+  "homepage": "https://sportedgeapi.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pirozh-collab/sportedge-mcp.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

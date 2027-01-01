@@ -1,0 +1,28 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - sportedgeApiKey
+    properties:
+      sportedgeApiKey:
+        type: string
+        description: "Your SportEdge API key (get a free 7-day key at https://sportedgeapi.com/free-key)"
+      statsBaseUrl:
+        type: string
+        default: "https://stats.sportedgeapi.com"
+        description: "Base URL for SportEdge Stats API"
+      oddsBaseUrl:
+        type: string
+        default: "https://odds.sportedgeapi.com"
+        description: "Base URL for SportEdge Odds API"
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["dist/index.js"],
+      env: {
+        SPORTEDGE_API_KEY: config.sportedgeApiKey,
+        ...(config.statsBaseUrl ? { SPORTEDGE_STATS_URL: config.statsBaseUrl } : {}),
+        ...(config.oddsBaseUrl ? { SPORTEDGE_ODDS_URL: config.oddsBaseUrl } : {})
+      }
+    })
