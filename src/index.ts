@@ -7,7 +7,7 @@ import { formatToolResult, loadConfig, SportEdgeClient } from "./client.js";
 export function createServer(client: SportEdgeClient): McpServer {
   const server = new McpServer({
     name: "sportedge-mcp",
-    version: "1.0.0",
+    version: "1.1.0",
   });
 
   const runTool = async (fn: () => Promise<unknown>) => {
@@ -215,6 +215,68 @@ export function createServer(client: SportEdgeClient): McpServer {
     },
     async ({ bets }) =>
       runTool(() => client.request("odds", "/v1/clv/evaluate", { method: "POST", body: { bets } })),
+  );
+
+  // --- Esports API Tools (CS2, Dota 2, LoL + Pinnacle/Kambi Odds) ---
+
+  server.tool(
+    "get_esports_matches",
+    "Get live, upcoming, or finished CS2, Dota 2 & League of Legends matches with optional Pinnacle/Kambi sharp odds & value edges.",
+    {
+      game: z.string().optional().describe("Game filter: 'cs2', 'dota2', 'lol', or comma-separated"),
+      status: z.enum(["all", "live", "upcoming", "finished"]).default("all").describe("Match status filter"),
+      include_odds: z.boolean().default(true).describe("Include Pinnacle & Kambi odds and value_edges"),
+      limit: z.number().int().min(1).max(100).default(20).describe("Max matches to return"),
+    },
+    async ({ game, status, include_odds, limit }) =>
+      runTool(() =>
+        client.request("stats", "/v1/esports/matches", {
+          query: { game, status, include: include_odds ? "odds" : undefined, limit },
+        }),
+      ),
+  );
+
+  server.tool(
+    "get_esports_odds",
+    "Get paired Pinnacle & Kambi esports odds (CS2, Dota 2, LoL, Valorant) with devigged Fair Odds and value_edges.",
+    {
+      game: z.string().optional().describe("Game filter: 'cs2', 'dota2', 'lol', 'valorant'"),
+      is_live: z.boolean().optional().describe("Filter live vs pre-match"),
+      limit: z.number().int().min(1).max(100).default(20).describe("Max events to return"),
+    },
+    async ({ game, is_live, limit }) =>
+      runTool(() => client.request("stats", "/v1/esports/odds", { query: { game, is_live, limit } })),
+  );
+
+  // --- Tennis Analytics API Tools (Surface Elo, CSI, Markov Simulator) ---
+
+  server.tool(
+    "get_tennis_elo_rankings",
+    "Get calibrated ATP & WTA Surface Elo rankings (overall, hard, clay, grass, indoor_hard) from 47,000+ tennis matches.",
+    {
+      surface: z.enum(["overall", "hard", "clay", "grass", "indoor_hard"]).default("hard").describe("Surface track"),
+      tour: z.enum(["ATP", "WTA"]).optional().describe("Optional tour filter"),
+      limit: z.number().int().min(1).max(100).default(20).describe("Number of players to return"),
+    },
+    async ({ surface, tour, limit }) =>
+      runTool(() => client.request("tennis", "/v1/rankings/elo", { query: { surface, tour, limit } })),
+  );
+
+  server.tool(
+    "predict_tennis_match",
+    "Run SportEdge's calibrated Markov tennis match simulator (Surface Elo, Fatigue, Court Speed Index) for win probabilities, exact set scores, game totals & spreads.",
+    {
+      player1_id: z.number().int().positive().describe("First player ID (from get_tennis_elo_rankings)"),
+      player2_id: z.number().int().positive().describe("Second player ID (from get_tennis_elo_rankings)"),
+      surface: z.enum(["HARD", "CLAY", "GRASS", "INDOOR_HARD"]).default("HARD").describe("Court surface"),
+      best_of: z.number().int().min(3).max(5).default(3).describe("Match format: 3 or 5 sets"),
+    },
+    async ({ player1_id, player2_id, surface, best_of }) =>
+      runTool(() =>
+        client.request("tennis", "/v1/h2h/predict", {
+          query: { player1_id, player2_id, surface, best_of },
+        }),
+      ),
   );
 
   return server;

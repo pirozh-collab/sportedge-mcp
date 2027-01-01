@@ -2,6 +2,7 @@ export interface SportEdgeConfig {
   apiKey: string;
   statsBaseUrl: string;
   oddsBaseUrl: string;
+  tennisBaseUrl?: string;
   timeoutMs?: number;
 }
 
@@ -20,6 +21,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): SportEdgeConfi
     apiKey: (env.SPORTEDGE_API_KEY ?? "").trim(),
     statsBaseUrl: (env.SPORTEDGE_STATS_URL ?? "https://stats.sportedgeapi.com").replace(/\/+$/, ""),
     oddsBaseUrl: (env.SPORTEDGE_ODDS_URL ?? "https://odds.sportedgeapi.com").replace(/\/+$/, ""),
+    tennisBaseUrl: (env.SPORTEDGE_TENNIS_URL ?? "https://tennis.sportedgeapi.com").replace(/\/+$/, ""),
     timeoutMs: Number(env.SPORTEDGE_TIMEOUT_MS ?? 20_000),
   };
 }
@@ -31,7 +33,7 @@ export class SportEdgeClient {
   ) {}
 
   async request(
-    api: "stats" | "odds",
+    api: "stats" | "odds" | "tennis",
     path: string,
     options: {
       method?: "GET" | "POST";
@@ -46,7 +48,12 @@ export class SportEdgeClient {
       );
     }
 
-    const base = api === "stats" ? this.config.statsBaseUrl : this.config.oddsBaseUrl;
+    const base =
+      api === "stats"
+        ? this.config.statsBaseUrl
+        : api === "odds"
+          ? this.config.oddsBaseUrl
+          : (this.config.tennisBaseUrl ?? "https://tennis.sportedgeapi.com");
     const url = new URL(`${base}${path.startsWith("/") ? path : `/${path}`}`);
     if (options.query) {
       for (const [key, value] of Object.entries(options.query)) {

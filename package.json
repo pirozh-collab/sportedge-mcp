@@ -1,6 +1,6 @@
 {
   "name": "sportedge-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server for SportEdge API — live sports scores, point-by-point tennis analytics, bookmaker odds, no-vig Fair Odds, line movements & CLV evaluation across 23 sports.",
   "type": "module",
   "main": "dist/index.js",

@@ -47,7 +47,7 @@ Get your `SPORTEDGE_API_KEY` at **[sportedgeapi.com/free-key](https://sportedgea
 
 ---
 
-## Available MCP Tools (12)
+## Available MCP Tools (16)
 
 ### Stats & Tennis API (`stats.sportedgeapi.com`)
 | Tool | Description |
@@ -68,6 +68,18 @@ Get your `SPORTEDGE_API_KEY` at **[sportedgeapi.com/free-key](https://sportedgea
 | `get_line_movements` | Sharp bookmaker line movements and steam moves |
 | `get_value_bets` | Cross-market `+EV` value signals (**Pinnacle ↔ Polymarket / Kalshi / Kambi / Smarkets**) |
 | `evaluate_clv` | Evaluate **Closing Line Value (CLV)** and expected ROI for your bets |
+
+### Esports API (`stats.sportedgeapi.com/v1/esports/*`)
+| Tool | Description |
+| :--- | :--- |
+| `get_esports_matches` | CS2, Dota 2 & League of Legends matches with maps, rounds, drafts & Pinnacle/Kambi odds |
+| `get_esports_odds` | Paired Pinnacle & Kambi esports odds (CS2, Dota 2, LoL, Valorant) with Fair Odds & `value_edges` |
+
+### Tennis Analytics API (`tennis.sportedgeapi.com`)
+| Tool | Description |
+| :--- | :--- |
+| `get_tennis_elo_rankings` | Calibrated ATP & WTA **Surface Elo** rankings (Hard, Clay, Grass, Indoor) from 47,000+ matches |
+| `predict_tennis_match` | **Markov Match Simulator** (Surface Elo + Fatigue + CSI): win probs, exact set scores, game totals & spreads |
 
 ---
 
