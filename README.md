@@ -59,14 +59,14 @@ Get your `SPORTEDGE_API_KEY` at **[sportedgeapi.com/free-key](https://sportedgea
 | `get_tennis_analytics` | Deep tennis **point-by-point** history, **Tennis Power** momentum series, and **ATP/WTA rankings** |
 | `search_sports` | Search players, teams, tournaments, and events across all 23 sports |
 
-### Bookmaker Odds & Sharp Analytics (`odds.sportedgeapi.com`)
+### Bookmaker Odds & Prediction Markets (`odds.sportedgeapi.com`)
 | Tool | Description |
 | :--- | :--- |
-| `get_odds_leagues` | List active leagues with bookmaker odds (`Pinnacle`, `Kambi`, `Smarkets`) |
+| `get_odds_leagues` | List active leagues across **Pinnacle**, **Polymarket**, **Kalshi**, **Kambi** & **Smarkets** |
 | `get_bookmaker_odds` | Live & pre-match decimal odds (`h2h`, `totals`, `spreads`) + **no-vig Fair Odds** |
 | `get_match_odds_history` | Historical odds snapshots (`1 request = 1 quota unit`, no 10x historical multipliers) |
 | `get_line_movements` | Sharp bookmaker line movements and steam moves |
-| `get_value_bets` | Current `+EV` value bets against no-vig fair probabilities |
+| `get_value_bets` | Cross-market `+EV` value signals (**Pinnacle ↔ Polymarket / Kalshi / Kambi / Smarkets**) |
 | `evaluate_clv` | Evaluate **Closing Line Value (CLV)** and expected ROI for your bets |
 
 ---
@@ -83,6 +83,7 @@ Get your `SPORTEDGE_API_KEY` at **[sportedgeapi.com/free-key](https://sportedgea
 ## Python Quickstart Examples
 
 See [`examples/`](./examples):
+- [`examples/polymarket_kalshi_ev.py`](./examples/polymarket_kalshi_ev.py) — Scan cross-market `+EV` signals between **Pinnacle** and **Polymarket / Kalshi**
 - [`examples/tennis_live_pbp.py`](./examples/tennis_live_pbp.py) — Fetch live tennis matches and inspect point-by-point data
 - [`examples/fair_odds_clv.py`](./examples/fair_odds_clv.py) — Query decimal bookmaker odds, no-vig Fair Odds, and line movements
 

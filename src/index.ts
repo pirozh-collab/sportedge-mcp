@@ -116,10 +116,10 @@ export function createServer(client: SportEdgeClient): McpServer {
 
   server.tool(
     "get_odds_leagues",
-    "List leagues with active bookmaker odds in SportEdge Odds API.",
+    "List leagues with active bookmaker & prediction market odds (Pinnacle, Polymarket, Kalshi, Kambi, Smarkets).",
     {
       sport: z.string().optional().describe("Optional sport filter, e.g. 'football', 'basketball', 'tennis', 'hockey'"),
-      bookmaker: z.string().optional().describe("Optional bookmaker filter, e.g. 'pinnacle', 'kambi', 'smarkets'"),
+      bookmaker: z.string().optional().describe("Optional bookmaker filter: 'pinnacle', 'polymarket', 'kalshi', 'kambi', 'smarkets'"),
       is_live: z.boolean().optional().describe("Filter only leagues with currently live matches"),
     },
     async ({ sport, bookmaker, is_live }) =>
@@ -128,11 +128,11 @@ export function createServer(client: SportEdgeClient): McpServer {
 
   server.tool(
     "get_bookmaker_odds",
-    "Get live and pre-match decimal bookmaker odds plus no-vig Fair Odds (h2h, totals, spreads).",
+    "Get live and pre-match decimal odds from Pinnacle, Polymarket, Kalshi, Kambi & Smarkets plus no-vig Fair Odds (h2h, totals, spreads).",
     {
       sport: z.string().optional().describe("Sport filter, e.g. 'football', 'basketball', 'tennis', 'hockey'"),
       league: z.string().optional().describe("Optional league name filter"),
-      bookmaker: z.string().optional().describe("Optional bookmaker filter, e.g. 'pinnacle'"),
+      bookmaker: z.string().optional().describe("Optional bookmaker filter: 'pinnacle', 'polymarket', 'kalshi', 'kambi', 'smarkets'"),
       markets: z.string().optional().describe("Comma-separated markets: 'h2h', 'totals', 'spreads'"),
       is_live: z.boolean().optional().describe("Filter live vs pre-match odds"),
       limit: z.number().int().min(1).max(100).default(20).describe("Max matches to return (1-100)"),
@@ -180,14 +180,18 @@ export function createServer(client: SportEdgeClient): McpServer {
 
   server.tool(
     "get_value_bets",
-    "Find current positive-EV value opportunities comparing bookmaker odds against no-vig fair probabilities.",
+    "Find positive-EV value & arbitrage signals comparing Pinnacle fair probabilities against Polymarket, Kalshi, Kambi & Smarkets.",
     {
       sport: z.string().optional().describe("Optional sport filter"),
+      soft: z.string().optional().describe("Target bookmaker/market, e.g. 'polymarket', 'kalshi', 'kambi', 'smarkets'"),
       min_edge: z.number().min(0).max(0.5).optional().describe("Minimum edge threshold, e.g. 0.02 for 2%"),
+      include_live: z.boolean().optional().describe("Include in-play live value signals"),
       limit: z.number().int().min(1).max(100).default(25).describe("Max value bets to return"),
     },
-    async ({ sport, min_edge, limit }) =>
-      runTool(() => client.request("odds", "/v1/value", { query: { sport, min_edge, limit } })),
+    async ({ sport, soft, min_edge, include_live, limit }) =>
+      runTool(() =>
+        client.request("odds", "/v1/value", { query: { sport, soft, min_edge, include_live, limit } }),
+      ),
   );
 
   server.tool(
